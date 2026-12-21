@@ -18,6 +18,7 @@ private keys, proxy profiles and production configuration are not included.
 
 | Project | Security objective | Guide |
 | --- | --- | --- |
+| Shared AI memory | Run a private MCP memory store for Codex, Claude, Gemini, Antigravity and local models | [Setup](ai-long-term-memory/) |
 | Linux and Docker homelab | Understand privilege, persistence and attack surface | [01](docs/01-foundation.md) |
 | Self-hosted NetBird | Separate device enrolment, network access and app login | [02](docs/02-netbird.md) |
 | Private HTTPS with Caddy | Encrypt access and verify the correct server | [03](docs/03-https.md) |

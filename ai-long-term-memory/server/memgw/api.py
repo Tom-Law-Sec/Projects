@@ -151,7 +151,9 @@ def build_app(role, store, auth, cfg):
             raise HTTPException(400, "bad supersedes")
         mid = store.add(ns, m.kind, m.title, m.body, ",".join(m.tags), c, trust_of(c, m.autonomous), m.supersedes)
         store.audit(c, "store", mid)
-        return {"id": mid, "namespace": ns, "created_namespace": created}
+        row = store.get(mid)
+        verified = bool(row and row["namespace"] == ns and row["title"] == m.title and row["body"] == m.body)
+        return {"id": mid, "namespace": ns, "created_namespace": created, "verified": verified}
 
     def do_archive(c, a):
         need(c, "rw", "owner")
@@ -343,7 +345,10 @@ def build_app(role, store, auth, cfg):
         if method == "ping":
             return ok({})
         if method == "tools/list":
-            return ok({"tools": tools_list()})
+            tools = tools_list()
+            if scope_of(c) == "save":
+                tools = [t for t in tools if t["name"] != "memory_archive"]
+            return ok({"tools": tools})
         if method == "tools/call":
             from starlette.concurrency import run_in_threadpool
             try:

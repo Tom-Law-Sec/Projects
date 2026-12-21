@@ -5,7 +5,7 @@ DEFAULTS = {
     "db": {"path": "/var/lib/memgw/memgw.sqlite3", "models": "/var/lib/memgw/models"},
     "namespaces": {"allowed": ["project-a", "vela", "project-b", "project-c", "project-d", "homelab", "general"]},
     "hive_scope_path": "/etc/memgw/hive-scope.toml",
-    "listen": {"internal": ["127.0.0.1:8821", "100.64.0.10:8821"], "public": ["127.0.0.1:8822"]},
+    "listen": {"internal": ["127.0.0.1:8821"], "public": ["127.0.0.1:8822"]},
     "cloudflare": {
         "issuer": "https://your-team.cloudflareaccess.com",
         "jwks_url": "https://your-team.cloudflareaccess.com/cdn-cgi/access/certs",

@@ -5,13 +5,14 @@ import time
 import httpx
 import jwt
 
+SAVE = ("codex", "gemini", "local-model")
 RW = ("claude-code-server", "claude-code-desktop", "ada", "vela", "opencode", "antigravity")
 AGENTS = ("ada", "vela", "opencode", "antigravity")
 
 
 def scope_of(client):
     # "save" = search + store only: no edit, delete, list, export or archive (owner dropped the review step 2026-12-20)
-    return "owner" if client == "owner" else "save" if client == "claude-chat" else "rw"
+    return "owner" if client == "owner" else "save" if client in SAVE + ("claude-chat",) else "rw"
 
 
 def trust_of(client, autonomous=False):
@@ -28,12 +29,12 @@ class Auth:
     def __init__(self, env, cfg, jwks_fetch=None):
         d = lambda s: hashlib.sha256(s.encode()).digest()
         self.tokens = {}
-        for c in RW + ("owner",):
+        for c in RW + SAVE + ("owner",):
             t = _env(env, "MEMGW_TOKEN_" + c.upper().replace("-", "_"))
             if t:
                 self.tokens[d(t)] = c
         self.cf_ids = {}
-        for c in RW:
+        for c in RW + SAVE:
             i = _env(env, "MEMGW_CF_ID_" + c.upper().replace("-", "_"))
             if i:
                 self.cf_ids[i] = c

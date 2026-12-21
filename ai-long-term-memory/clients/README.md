@@ -1,3 +1,5 @@
+> **Advanced HTTP adapters.** For local desktop setup, follow the [installer guide](../README.md). Some legacy hooks archive raw conversations. Review them before use.
+
 # memgw client integrations
 
 Secrets are never stored in any of these files. Clients read them from environment variables or a token file.

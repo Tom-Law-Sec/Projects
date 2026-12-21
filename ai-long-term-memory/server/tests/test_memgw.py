@@ -1,4 +1,5 @@
 import hashlib
+from pathlib import Path
 import json
 import os
 import re
@@ -47,8 +48,8 @@ class T(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         d = self.tmp.name
         self.hive_empty, self.hive_t = os.path.join(d, "h0.toml"), os.path.join(d, "h1.toml")
-        open(self.hive_empty, "w").write("targets = []\n")
-        open(self.hive_t, "w").write('targets = ["t1", "t2"]\n')
+        Path(self.hive_empty).write_text("targets = []\n")
+        Path(self.hive_t).write_text('targets = ["t1", "t2"]\n')
         self.cfg = load_config(os.path.join(d, "none.conf"))
         self.cfg["hive_scope_path"] = self.hive_empty
         self.store = Store(os.path.join(d, "t.db"), Fake())
@@ -264,6 +265,24 @@ class T(unittest.TestCase):
         ids = [r["id"] for r in self.i.post("/v1/search", headers=bearer("ada"), json={"q": "kiwi"}).json()["results"]]
         self.assertNotIn(a, ids)
         self.assertEqual(len(ids), 1)
+
+    def test_new_clients(self):
+        for label in ("codex", "gemini", "local-model"):
+            env = {"MEMGW_TOKEN_" + label.upper().replace("-", "_"): "fixture"}
+            auth = Auth(env, self.cfg)
+            with TestClient(build_app("internal", self.store, auth, self.cfg)) as app:
+                def rpc(method, **params):
+                    return app.post("/mcp", headers={"Authorization": "Bearer fixture"},
+                                    json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).json()["result"]
+                names = {t["name"] for t in rpc("tools/list")["tools"]}
+                self.assertNotIn("memory_archive", names)
+                info = rpc("tools/call", name="memory_whoami")
+                self.assertEqual(json.loads(info["content"][0]["text"])["client"], label)
+                saved = rpc("tools/call", name="memory_store", arguments={
+                    "namespace": "general", "kind": "decision", "title": "Test", "body": "sample"})
+                self.assertTrue(json.loads(saved["content"][0]["text"])["verified"])
+                self.assertTrue(rpc("tools/call", name="memory_archive", arguments={
+                    "namespace": "general", "session_id": "test", "messages": []})["isError"])
 
     def test_mcp(self):
         rpc = lambda m, **kw: self.i.post("/mcp", headers=bearer("ada"), json={"jsonrpc": "2.0", "id": 1, "method": m, **kw})
