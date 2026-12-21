@@ -1,0 +1,19 @@
+[Unit]
+Description=memgw overnight distillation (local Qwen via project-a router)
+After=memgw.service
+
+[Service]
+Type=oneshot
+User=memgw
+Group=memgw
+WorkingDirectory=/opt/memgw/app
+EnvironmentFile=-/etc/memgw/secrets.env
+Environment=HOME=/var/lib/memgw HF_HOME=/var/lib/memgw/models PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/memgw/venv/bin/python -m memgw.distill
+Nice=10
+TimeoutStartSec=3600
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/memgw
+PrivateTmp=yes
+ProtectHome=yes

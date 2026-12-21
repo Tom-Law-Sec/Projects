@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#212121">
+<title>Wren companion · Vela</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/duo/owl.css?v=__V__">
+<link rel="stylesheet" href="/duo/duo.css?v=__V__">
+</head>
+<body>
+<div id="app" hidden>
+  <header class="top">
+    <a class="icon-btn" href="/" aria-label="Back to Vela" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="title"><span>Wren</span><small>companion</small></div>
+    <button class="icon-btn" id="newChat" aria-label="New conversation" title="New conversation"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="icon-btn" id="openMore" aria-label="Objectives and settings" title="Objectives and settings"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </header>
+
+  <main id="scroll">
+    <section class="hero" id="hero">
+      <div class="owl-wrap" id="owl" role="button" tabindex="0" aria-label="Wren — tap to say hello"></div>
+      <h1 class="greet" id="greet"></h1>
+      <p class="sub" id="greetSub"></p>
+    </section>
+
+    <section id="updates" class="cards" aria-label="Updates" hidden></section>
+
+    <section id="thread" class="thread" aria-live="polite"></section>
+
+    <section id="suggest" class="chips" aria-label="Suggestions"></section>
+  </main>
+
+  <form id="composer" class="composer" autocomplete="off">
+    <div class="box">
+      <textarea id="input" rows="1" placeholder="Talk to Ada…" aria-label="Message Ada"></textarea>
+      <div class="row">
+        <span class="hint" id="hint"></span>
+        <button type="button" class="round ghost" id="speakToggle" aria-pressed="false" title="Read replies aloud"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+        <button type="button" class="round ghost" id="mic" title="Hold to talk" aria-label="Voice"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+        <button type="submit" class="round send" id="send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- objectives / activity / diagnostics sheet -->
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet-head"><h2 id="sheetTitle">Wren</h2><button class="icon-btn" id="closeSheet" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="objectives" aria-selected="true">Keeping track</button>
+      <button role="tab" data-tab="activity">Activity</button>
+      <button role="tab" data-tab="advanced">Advanced</button>
+    </nav>
+    <div class="tab" id="tab-objectives"></div>
+    <div class="tab" id="tab-activity" hidden></div>
+    <div class="tab" id="tab-advanced" hidden></div>
+  </div>
+</div>
+<script src="/duo/duo.js?v=__V__"></script>
+</body>
+</html>

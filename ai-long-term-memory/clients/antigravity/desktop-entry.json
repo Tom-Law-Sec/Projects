@@ -1,0 +1,6 @@
+{
+  "command": "cmd",
+  "args": ["/c", "npx", "-y", "mcp-remote", "https://memory.example.com/mcp",
+    "--header", "CF-Access-Client-Id:${MEMGW_CF_CLIENT_ID}",
+    "--header", "CF-Access-Client-Secret:${MEMGW_CF_CLIENT_SECRET}"]
+}

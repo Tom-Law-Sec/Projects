@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="duo-owl" role="img" aria-label="Duo">
+  <!-- Duo: original owlet mascot for Vela. Editable master: shapes here, motion in duo.css (.duo-owl.s-<state>). Palette: clay #C8643C, deep clay #A94F2B, cream #FFF8F2, ink #2A1A12, gold #F2B33D -->
+  <defs>
+    <radialGradient id="duoBody" cx="42%" cy="30%" r="75%"><stop offset="0" stop-color="#E58258"/><stop offset=".55" stop-color="#C8643C"/><stop offset="1" stop-color="#A94F2B"/></radialGradient>
+    <radialGradient id="duoBelly" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF8F2"/><stop offset="1" stop-color="#F3DCC6"/></radialGradient>
+  </defs>
+  <ellipse class="o-shadow" cx="100" cy="186" rx="46" ry="7" fill="#000" opacity=".22"/>
+  <g class="o-all">
+    <g class="o-feet" fill="#F2B33D"><ellipse cx="84" cy="176" rx="10" ry="5"/><ellipse cx="116" cy="176" rx="10" ry="5"/></g>
+    <g class="o-wingL"><path d="M46 112 C30 124 30 150 46 162 C56 156 60 130 56 114 Z" fill="#A94F2B"/></g>
+    <g class="o-wingR"><path d="M154 112 C170 124 170 150 154 162 C144 156 140 130 144 114 Z" fill="#A94F2B"/></g>
+    <g class="o-body">
+      <path class="o-tuftL" d="M58 58 L52 30 L78 48 Z" fill="#A94F2B"/>
+      <path class="o-tuftR" d="M142 58 L148 30 L122 48 Z" fill="#A94F2B"/>
+      <path d="M100 40 C146 40 160 78 160 116 C160 156 134 178 100 178 C66 178 40 156 40 116 C40 78 54 40 100 40 Z" fill="url(#duoBody)"/>
+      <ellipse cx="100" cy="138" rx="36" ry="36" fill="url(#duoBelly)"/>
+      <g fill="none" stroke="#E2B795" stroke-width="2.2" stroke-linecap="round" opacity=".9">
+        <path d="M86 128 q4 4 8 0"/><path d="M106 128 q4 4 8 0"/><path d="M96 142 q4 4 8 0"/><path d="M84 152 q4 4 8 0"/><path d="M108 152 q4 4 8 0"/>
+      </g>
+      <g class="o-face">
+        <ellipse cx="76" cy="92" rx="26" ry="25" fill="#FFF8F2"/><ellipse cx="124" cy="92" rx="26" ry="25" fill="#FFF8F2"/>
+        <g class="o-eye o-eyeL"><circle cx="76" cy="93" r="17" fill="#fff"/><g class="o-pupil"><circle cx="78" cy="95" r="11" fill="#2A1A12"/><circle cx="82" cy="90" r="4" fill="#fff"/><circle cx="74" cy="99" r="1.8" fill="#fff" opacity=".8"/></g>
+          <circle class="o-lid" cx="76" cy="93" r="18.6" fill="#C8643C"/><path class="o-closed" d="M64 96 q12 9 24 0" fill="none" stroke="#2A1A12" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="o-eye o-eyeR"><circle cx="124" cy="93" r="17" fill="#fff"/><g class="o-pupil"><circle cx="122" cy="95" r="11" fill="#2A1A12"/><circle cx="126" cy="90" r="4" fill="#fff"/><circle cx="118" cy="99" r="1.8" fill="#fff" opacity=".8"/></g>
+          <circle class="o-lid" cx="124" cy="93" r="18.6" fill="#C8643C"/><path class="o-closed" d="M112 96 q12 9 24 0" fill="none" stroke="#2A1A12" stroke-width="3" stroke-linecap="round"/></g>
+        <path class="o-brows" d="M60 70 q14 -8 28 -2 M112 68 q14 -6 28 2" fill="none" stroke="#A94F2B" stroke-width="3.2" stroke-linecap="round"/>
+        <g class="o-cheeks" fill="#F08A6B" opacity=".45"><ellipse cx="62" cy="114" rx="7" ry="4"/><ellipse cx="138" cy="114" rx="7" ry="4"/></g>
+        <g class="o-beak"><path class="o-beakTop" d="M92 108 L108 108 L100 121 Z" fill="#F2B33D"/><path class="o-beakLow" d="M94 115 L106 115 L100 125 Z" fill="#D9952A"/></g>
+      </g>
+    </g>
+    <!-- accessory layers, shown per state -->
+    <g class="o-zzz" fill="#E59B78" font-family="Georgia,serif" font-weight="700"><text x="150" y="44" font-size="18">z</text><text x="164" y="28" font-size="13">z</text></g>
+    <g class="o-dots" fill="#E59B78"><circle cx="146" cy="40" r="4"/><circle cx="160" cy="32" r="5"/><circle cx="176" cy="22" r="6"/></g>
+    <g class="o-lens"><circle cx="150" cy="140" r="14" fill="rgba(255,255,255,.25)" stroke="#2A1A12" stroke-width="4"/><path d="M160 150 L174 166" stroke="#2A1A12" stroke-width="6" stroke-linecap="round"/></g>
+    <g class="o-bang"><circle cx="160" cy="50" r="15" fill="#F2B33D"/><path d="M160 41 v10" stroke="#2A1A12" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="58" r="2.6" fill="#2A1A12"/></g>
+    <g class="o-spark" fill="#F2B33D"><path d="M30 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M168 70 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M40 150 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"/></g>
+    <g class="o-q" fill="#E59B78" font-family="Georgia,serif" font-weight="700"><text x="148" y="50" font-size="28">?</text></g>
+  </g>
+</svg>

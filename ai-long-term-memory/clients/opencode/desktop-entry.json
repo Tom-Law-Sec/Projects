@@ -1,0 +1,10 @@
+{
+  "type": "remote",
+  "url": "https://memory.example.com/mcp",
+  "enabled": true,
+  "oauth": false,
+  "headers": {
+    "CF-Access-Client-Id": "{env:MEMGW_CF_CLIENT_ID}",
+    "CF-Access-Client-Secret": "{env:MEMGW_CF_CLIENT_SECRET}"
+  }
+}

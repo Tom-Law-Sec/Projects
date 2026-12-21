@@ -1,0 +1,4 @@
+name: memgw_memory
+version: 1.0.0
+description: "memgw shared long-term memory: recall before each turn (untrusted data), archive at session end, memory_search / memory_store tools."
+author: home-server (2026-12-13)

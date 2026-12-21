@@ -1,0 +1,2 @@
+# Owner-only. Allowed hive targets: namespaces "hive:<target>". Memory content can never add one.
+targets = []

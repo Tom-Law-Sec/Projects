@@ -1,0 +1,26 @@
+[Unit]
+Description=memgw shared memory gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=memgw
+Group=memgw
+WorkingDirectory=/opt/memgw/app
+EnvironmentFile=-/etc/memgw/secrets.env
+Environment=HOME=/var/lib/memgw HF_HOME=/var/lib/memgw/models PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/memgw/venv/bin/python -m memgw.main
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/memgw
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

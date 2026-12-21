@@ -1,0 +1,99 @@
+/* Duo owl motion. One class per state on the <svg>: s-idle s-sleeping s-waking s-greeting s-listening s-thinking s-speaking
+   s-researching s-working s-celebrating s-important s-curious s-waiting. Blinking runs in every awake state.
+   prefers-reduced-motion: all motion off, poses kept. Only transform/opacity are animated (compositor-friendly). */
+.duo-owl { overflow: visible; }
+.duo-owl * { transform-box: fill-box; }
+.duo-owl .o-all { transform-origin: 50% 100%; }
+.duo-owl .o-body { transform-origin: 50% 90%; }
+.duo-owl .o-wingL { transform-origin: 90% 10%; }
+.duo-owl .o-wingR { transform-origin: 10% 10%; }
+.duo-owl .o-lid { transform-origin: 50% 0; transform: scaleY(0); }
+.duo-owl .o-closed { opacity: 0; }
+.duo-owl .o-pupil { transform-origin: 50% 50%; }
+.duo-owl .o-tuftL { transform-origin: 80% 100%; } .duo-owl .o-tuftR { transform-origin: 20% 100%; }
+.duo-owl .o-beakLow { transform-origin: 50% 0; }
+.duo-owl .o-zzz, .duo-owl .o-dots, .duo-owl .o-lens, .duo-owl .o-bang, .duo-owl .o-spark, .duo-owl .o-q { opacity: 0; }
+
+/* baseline life: breathing + blink */
+.duo-owl:not(.s-sleeping) .o-lid { animation: duo-blink 4.6s infinite; }
+.duo-owl .o-body { animation: duo-breathe 3.6s ease-in-out infinite; }
+@keyframes duo-blink { 0%, 93%, 98%, 100% { transform: scaleY(0) } 95.5% { transform: scaleY(1) } }
+@keyframes duo-breathe { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.015, .985) } }
+
+/* sleeping */
+.duo-owl.s-sleeping .o-lid { transform: scaleY(1); }
+.duo-owl.s-sleeping .o-closed { opacity: 1; }
+.duo-owl.s-sleeping .o-body { animation-duration: 5.5s; }
+.duo-owl.s-sleeping .o-all { animation: duo-nod 5.5s ease-in-out infinite; }
+.duo-owl.s-sleeping .o-zzz { animation: duo-zzz 3s ease-in-out infinite; }
+@keyframes duo-nod { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) translateY(2px) } }
+@keyframes duo-zzz { 0% { opacity: 0; transform: translate(0, 6px) } 40%, 70% { opacity: 1 } 100% { opacity: 0; transform: translate(6px, -10px) } }
+
+/* waking: stretch once, lids open */
+.duo-owl.s-waking .o-all { animation: duo-stretch 1.6s ease-out 1; }
+.duo-owl.s-waking .o-wingL { animation: duo-wingUpL 1.6s ease-out 1; } .duo-owl.s-waking .o-wingR { animation: duo-wingUpR 1.6s ease-out 1; }
+@keyframes duo-stretch { 0% { transform: scale(.96, 1.02) } 40% { transform: scale(1.02, 1.06) translateY(-4px) } 100% { transform: none } }
+
+/* greeting: wave right wing, little hop */
+.duo-owl.s-greeting .o-wingR { animation: duo-wave .5s ease-in-out 5 alternate; }
+.duo-owl.s-greeting .o-all { animation: duo-hop 1.2s ease-out 2; }
+@keyframes duo-wave { from { transform: rotate(0) } to { transform: rotate(-55deg) } }
+@keyframes duo-hop { 0%, 100% { transform: none } 30% { transform: translateY(-8px) } 55% { transform: translateY(0) scale(1.03, .97) } }
+
+/* listening: head tilt, tufts perk up */
+.duo-owl.s-listening .o-body { animation: duo-tilt 2.4s ease-in-out infinite alternate; }
+.duo-owl.s-listening .o-tuftL { transform: rotate(-12deg); } .duo-owl.s-listening .o-tuftR { transform: rotate(12deg); }
+@keyframes duo-tilt { from { transform: rotate(-6deg) } to { transform: rotate(-2deg) } }
+
+/* thinking: eyes up-left, thought dots */
+.duo-owl.s-thinking .o-pupil { transform: translate(-3px, -4px); }
+.duo-owl.s-thinking .o-dots { animation: duo-dots 1.8s ease-in-out infinite; }
+@keyframes duo-dots { 0% { opacity: .2 } 50% { opacity: 1 } 100% { opacity: .2 } }
+
+/* speaking: beak chatter */
+.duo-owl.s-speaking .o-beakLow { animation: duo-chat .22s ease-in-out infinite alternate; }
+@keyframes duo-chat { from { transform: translateY(0) } to { transform: translateY(5px) } }
+
+/* researching: magnifier, eyes scan */
+.duo-owl.s-researching .o-lens { opacity: 1; animation: duo-lens 2.2s ease-in-out infinite alternate; }
+.duo-owl.s-researching .o-pupil { animation: duo-scan 2.2s ease-in-out infinite alternate; }
+@keyframes duo-scan { from { transform: translateX(-4px) } to { transform: translateX(4px) } }
+@keyframes duo-lens { from { transform: translateX(-8px) rotate(-6deg) } to { transform: translateX(0) rotate(4deg) } }
+
+/* working: brisk wing flaps, slight bob */
+.duo-owl.s-working .o-wingL { animation: duo-flapL .35s ease-in-out infinite alternate; }
+.duo-owl.s-working .o-wingR { animation: duo-flapR .35s ease-in-out infinite alternate; }
+.duo-owl.s-working .o-all { animation: duo-bob .7s ease-in-out infinite alternate; }
+@keyframes duo-flapL { to { transform: rotate(18deg) } } @keyframes duo-flapR { to { transform: rotate(-18deg) } }
+@keyframes duo-bob { to { transform: translateY(-3px) } }
+
+/* celebrating: big jumps, wings up, sparkles */
+.duo-owl.s-celebrating .o-all { animation: duo-jump .7s cubic-bezier(.3,.7,.4,1) infinite; }
+.duo-owl.s-celebrating .o-wingL { animation: duo-wingUpL .7s ease-in-out infinite; } .duo-owl.s-celebrating .o-wingR { animation: duo-wingUpR .7s ease-in-out infinite; }
+.duo-owl.s-celebrating .o-spark { animation: duo-twinkle .7s ease-in-out infinite alternate; }
+.duo-owl.s-celebrating .o-lid { animation: none; transform: scaleY(.45); }
+@keyframes duo-jump { 0%, 100% { transform: none } 45% { transform: translateY(-18px) } 80% { transform: scale(1.05, .94) } }
+@keyframes duo-wingUpL { 50% { transform: rotate(70deg) } } @keyframes duo-wingUpR { 50% { transform: rotate(-70deg) } }
+@keyframes duo-twinkle { from { opacity: .3; transform: scale(.8) } to { opacity: 1; transform: scale(1.1) } }
+
+/* important update: alert badge pulse, wide eyes */
+.duo-owl.s-important .o-bang { opacity: 1; animation: duo-pulse 1s ease-in-out infinite; }
+.duo-owl.s-important .o-pupil { transform: scale(.85); }
+.duo-owl.s-important .o-all { animation: duo-hop 1.4s ease-out infinite; }
+@keyframes duo-pulse { 50% { transform: scale(1.15) } }
+
+/* curious: strong tilt, one eye bigger, question mark */
+.duo-owl.s-curious .o-body { transform: rotate(-12deg); animation: none; }
+.duo-owl.s-curious .o-eyeR .o-pupil { transform: scale(1.15); }
+.duo-owl.s-curious .o-q { opacity: 1; animation: duo-dots 2.4s ease-in-out infinite; }
+
+/* waiting: slow blink, gentle sway, foot tap */
+.duo-owl.s-waiting .o-all { animation: duo-sway 3s ease-in-out infinite alternate; }
+.duo-owl.s-waiting .o-feet { animation: duo-tap 1.2s ease-in-out infinite; }
+@keyframes duo-sway { from { transform: rotate(-2deg) } to { transform: rotate(2deg) } }
+@keyframes duo-tap { 0%, 60%, 100% { transform: none } 70% { transform: translateY(-2px) } }
+
+/* small sidebar icon: only idle + blink to save battery */
+.duo-owl.duo-mini .o-body, .duo-owl.duo-mini .o-all { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) { .duo-owl *, .duo-owl { animation: none !important; } }

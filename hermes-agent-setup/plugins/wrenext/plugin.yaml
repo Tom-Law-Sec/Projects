@@ -1,0 +1,5 @@
+name: wrenext
+version: 2.0.0
+description: "Wren extends itself: package installs, a takeover by the owner's Claude Code when Wren is stuck (counted in code), optional Gemini image and review."
+author: home-server (2026-12-19)
+hooks: [subagent_start, subagent_stop, pre_llm_call, transform_llm_output]

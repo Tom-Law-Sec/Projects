@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""memgw owner CLI. Env: MEMGW_URL (default http://127.0.0.1:8821), MEMGW_TOKEN."""
+import json, os, sys, urllib.error, urllib.parse, urllib.request
+
+URL = os.environ.get("MEMGW_URL", "http://127.0.0.1:8821").rstrip("/")
+USAGE = """usage: memgw <cmd>
+  health | whoami
+  search <q> [-n namespace] [-k N]
+  list <namespace> | get <id> | rm <id>
+  store <namespace> <kind> <title> <body>
+  review | approve <id> | reject <id>
+  export [namespace] [--archive]
+  rm-archive session <id> | rm-archive namespace <ns>
+  namespaces
+  merge <src> <dst>"""
+
+
+def call(method, path, body=None, raw=False):
+    h = {"Content-Type": "application/json"}
+    if os.environ.get("MEMGW_TOKEN"):
+        h["Authorization"] = "Bearer " + os.environ["MEMGW_TOKEN"]
+    req = urllib.request.Request(URL + path, method=method, headers=h, data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            t = r.read().decode()
+    except urllib.error.HTTPError as e:
+        sys.exit("HTTP %d: %s" % (e.code, e.read().decode()[:300]))
+    print(t if raw else json.dumps(json.loads(t), indent=1))
+
+
+def main(a):
+    if not a:
+        sys.exit(USAGE)
+    c, r = a[0], a[1:]
+    q = urllib.parse.quote
+    if c in ("health", "whoami"): call("GET", "/v1/" + c)
+    elif c == "search":
+        b, k, ns = {"q": r[0]}, 5, None
+        if "-n" in r: b["namespaces"] = [r[r.index("-n") + 1]]
+        if "-k" in r: b["k"] = int(r[r.index("-k") + 1])
+        call("POST", "/v1/search", b)
+    elif c == "list": call("GET", "/v1/memories?namespace=" + q(r[0]))
+    elif c == "get": call("GET", "/v1/memories/" + q(r[0]))
+    elif c == "rm": call("DELETE", "/v1/memories/" + q(r[0]))
+    elif c == "store": call("POST", "/v1/memories", dict(zip(("namespace", "kind", "title", "body"), r)))
+    elif c == "review": call("GET", "/v1/review")
+    elif c in ("approve", "reject"): call("POST", "/v1/review/%s/%s" % (q(r[0]), c))
+    elif c == "export":
+        ns = [x for x in r if not x.startswith("--")]
+        call("GET", "/v1/export?include_archive=%s%s" % ("true" if "--archive" in r else "false", "&namespace=" + q(ns[0]) if ns else ""), raw=True)
+    elif c == "rm-archive": call("DELETE", "/v1/archive?%s=%s" % (r[0], q(r[1])))
+    elif c == "namespaces": call("GET", "/v1/namespaces")
+    elif c == "merge": call("POST", "/v1/namespaces/%s/merge/%s" % (q(r[0]), q(r[1])))
+    else: sys.exit(USAGE)
+
+
+main(sys.argv[1:])

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Acceptance run (sudo memgw-test). Prints PASS/FAIL/SKIP lines and ms numbers only; never headers, tokens or JWTs."""
+import json, statistics, sys, time, urllib.error, urllib.request, uuid
+
+ENV = {}
+try:
+    for line in open("/etc/memgw/secrets.env"):
+        k, _, v = line.strip().partition("=")
+        if k.startswith("MEMGW_") and v:
+            ENV[k] = v
+except OSError:
+    sys.exit("cannot read /etc/memgw/secrets.env (run via sudo)")
+
+INT, PUBLOCAL, PUB = "http://127.0.0.1:8821", "http://127.0.0.1:8822", "https://memory.example.com"
+NAMES = ["claude-code-server", "claude-code-desktop", "ada", "vela", "opencode", "antigravity", "owner"]
+tok = lambda n: ENV.get("MEMGW_TOKEN_" + n.upper().replace("-", "_"))
+bearer = lambda n: {"Authorization": "Bearer " + tok(n)}
+cf = {"CF-Access-Client-Id": ENV["MEMGW_TEST_CF_ID"], "CF-Access-Client-Secret": ENV["MEMGW_TEST_CF_SECRET"]} \
+    if ENV.get("MEMGW_TEST_CF_ID") and ENV.get("MEMGW_TEST_CF_SECRET") else None
+fails = 0
+# CF Client ID sanity: print only client names, never values
+_cfid = {n: ENV.get("MEMGW_CF_ID_" + n.upper().replace("-", "_")) for n in NAMES if n != "owner"}
+_dups = sorted({n for n in _cfid for m in _cfid if n != m and _cfid[n] and _cfid[n] == _cfid[m]})
+print("INFO cf-id duplicates:", ", ".join(_dups) or "none")
+if cf:
+    print("INFO test token Client ID matches:", ", ".join(n for n, v in _cfid.items() if v == cf["CF-Access-Client-Id"]) or "no client")
+
+
+def http(method, url, headers=None, body=None):
+    req = urllib.request.Request(url, method=method, headers={"Content-Type": "application/json", "User-Agent": "memgw-test/1.0", **(headers or {})},  # Cloudflare 1010-blocks Python-urllib UA
+                                 data=json.dumps(body).encode() if body is not None else None)
+    t = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            code, raw = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        code, raw = e.code, e.read()
+    except Exception:
+        return 0, None, 0.0
+    try:
+        return code, json.loads(raw), (time.perf_counter() - t) * 1000
+    except ValueError:
+        return code, None, (time.perf_counter() - t) * 1000
+
+
+def check(name, ok, extra=""):
+    global fails
+    fails += not ok
+    print("%s %s %s" % ("PASS" if ok else "FAIL", name, extra))
+
+
+def skip(name, why):
+    print("SKIP %s (%s)" % (name, why))
+
+
+def pct(xs):
+    return "p50=%.1fms p95=%.1fms n=%d" % (statistics.median(xs), statistics.quantiles(xs, n=20)[18], len(xs))
+
+
+c, j, _ = http("GET", INT + "/v1/health")
+check("health", c == 200 and j and j.get("ok"))
+for n in NAMES:
+    if not tok(n):
+        skip("whoami " + n, "no token"); continue
+    c, j, _ = http("GET", INT + "/v1/whoami", bearer(n))
+    check("whoami " + n, c == 200 and j["client"] == n, "scope=%s" % (j or {}).get("scope"))
+
+tc = ENV.get("MEMGW_TEST_CLIENT", "claude-code-desktop")
+mark = "memgwtest" + uuid.uuid4().hex[:8]
+body = {"namespace": "general", "kind": "note", "title": "acceptance " + mark, "body": "temporary test memory " + mark}
+ids = []
+if cf:
+    c, j, _ = http("POST", PUB + "/v1/memories", cf, body)
+    label = "store via public"
+elif tok(tc):
+    c, j, _ = http("POST", INT + "/v1/memories", bearer(tc), body)
+    label = "store via internal (SKIP-public: no test CF token)"
+else:
+    c, j, label = 0, None, "store"
+check(label, c == 200 and j and "id" in j, "" if c == 200 else "status=%s detail=%s" % (c, str((j or {}).get("detail", ""))[:80]))
+if c == 200 and j:
+    ids.append(j["id"])
+    for n in ("ada", "vela"):
+        if not tok(n):
+            skip("search as " + n, "no token"); continue
+        c, j2, ms = http("POST", INT + "/v1/search", bearer(n), {"q": mark, "namespaces": ["general"]})
+        hit = [r for r in (j2 or {}).get("results", []) if r["id"] == ids[0]]
+        check("search as " + n, c == 200 and bool(hit), "%.1fms" % ms)
+        if hit:
+            r = hit[0]
+            print("     provenance source_client=%s trust=%s namespace=%s created=%.0f" % (r["source_client"], r["trust"], r["namespace"], r["created"]))
+
+for name, h in (("no header", {}), ("bogus jwt", {"Cf-Access-Jwt-Assertion": "x.y.z"}), ("bearer on public", bearer("owner") if tok("owner") else {})):
+    c, _, _ = http("POST", PUBLOCAL + "/v1/search", h, {"q": "x"})
+    check("public rejects " + name, c == 401, "status=%d" % c)
+probe = tok("ada") and "ada" or tok("owner") and "owner"
+if probe:
+    for nss in (["hive:__nonexistent__"], ["hive:a", "hive:b"]):
+        c, _, _ = http("POST", INT + "/v1/search", bearer(probe), {"q": "x", "namespaces": nss})
+        check("hive isolation %s" % nss, c == 400, "status=%d" % c)
+    if tok("ada"):
+        lat = [http("POST", INT + "/v1/search", bearer("ada"), {"q": "%s probe %d" % (mark, i)})[2] for i in range(200)]
+        print("BENCH internal", pct(lat))
+if cf:
+    lat = [http("POST", PUB + "/v1/search", cf, {"q": "%s probe %d" % (mark, i)})[2] for i in range(50)]
+    print("BENCH public", pct(lat))
+
+for i in ids:
+    who = "owner" if tok("owner") else tc
+    c, _, _ = http("DELETE", INT + "/v1/memories/" + i, bearer(who))
+    check("cleanup", c == 200)
+sys.exit(1 if fails else 0)
