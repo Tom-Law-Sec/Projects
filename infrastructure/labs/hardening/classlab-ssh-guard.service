@@ -1,5 +1,5 @@
 [Unit]
-Description=Classroom NetBird-only SSH deny guard
+Description=Private NetBird-only SSH deny guard
 After=network-pre.target
 Before=ssh.service
 

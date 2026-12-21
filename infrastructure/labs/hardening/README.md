@@ -1,7 +1,6 @@
 # Apply only to an owned disposable lab
 
-Read handbook chapter 08 first. These files are new classroom examples, not
-original server configuration. Keep console access and an existing good SSH
+These templates restrict remote administration to a private interface. Keep console access and an existing good SSH
 session. Verify the actual NetBird interface and SSH account before editing.
 
 Copy templates to a private directory outside this repository. Install nftables

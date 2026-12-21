@@ -1,5 +1,5 @@
 [Unit]
-Description=Classroom proxy egress deny guards
+Description=Private proxy egress deny guards
 Before=xray-lab.service
 
 [Service]

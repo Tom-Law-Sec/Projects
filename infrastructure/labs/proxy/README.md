@@ -1,6 +1,6 @@
 # Custom privacy proxy - separate lab, separate secrets
 
-Read `docs/09-privacy-routing.md` before installing anything. This directory
+This directory
 contains templates, not a ready-to-use profile and not the original deployment.
 Do not commit filled configurations. Use a **separate proxy VPS**, not the
 NetBird controller and not the existing homelab host.

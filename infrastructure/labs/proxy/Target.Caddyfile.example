@@ -6,5 +6,5 @@
 }
 
 REPLACE_TLS_HOSTNAME {
-    respond "Classroom TLS endpoint" 200
+    respond "Private TLS endpoint" 200
 }

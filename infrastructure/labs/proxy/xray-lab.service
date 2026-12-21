@@ -1,5 +1,5 @@
 [Unit]
-Description=Classroom Xray REALITY proxy
+Description=Private Xray REALITY proxy
 Wants=network-online.target netbird.service wg-quick@wg-lab.service
 After=network-online.target netbird.service wg-quick@wg-lab.service classlab-proxy-guard.service
 Requires=classlab-proxy-guard.service
